@@ -100,16 +100,16 @@ st.markdown("""
         }
 
 
-        /* Focus border for text inputs and dropdowns */
-        div[data-baseweb="input"]:focus-within,
-        div[data-baseweb="select"]:focus-within {
+        /* Focus border for text inputs */
+        div[data-baseweb="input"]:focus-within {
             border-color: #800000 !important;
             box-shadow: 0 0 0 1px #800000 !important;
         }
         
-        /* Focus outline for radio buttons */
-        div[data-testid="stRadio"] input:focus-visible + div {
-            outline: 2px solid #800000 !important;
+        /* Focus border for selectboxes */
+        div[data-baseweb="select"]:focus-within > div {
+            border-color: #800000 !important;
+            box-shadow: 0 0 0 1px #800000 !important;
         }
         
         /* Focus outline for checkboxes */
