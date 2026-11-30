@@ -169,6 +169,7 @@ categorical_columns = [
     "style",
     "style_sub",
     "style_intermediate",
+    "style_full",
     "region",
     "region_sub",
     "composer",
@@ -217,11 +218,6 @@ with c2:
     )
 
 
-
-# -----------------------------------------
-# ROW 2: GENRE, REGION, SUBREGION
-# -----------------------------------------
-
 # -----------------------------------------
 # ROW 2: GENRE, SUBGENRE, REGION, SUBREGION
 # -----------------------------------------
@@ -236,28 +232,63 @@ with c1:
 
 with c2:
 
-    # Get available subgenres based on selected genre
-    if selected_genre == "All":
-        available_subgenres = sorted(
-            [x for x in df["style_intermediate"].unique() if x]
-        )
+    # Select the appropriate style column based on piece type
+    subgenre_column = (
+        "style_full"
+        if piece_type_filter == "Hymn/Traditional"
+        else "style_intermediate"
+    )
+
+    # Get available subgenres
+    if piece_type_filter == "Hymn/Traditional":
+
+        # Only show subgenres associated with Hymn/Traditional
+        base_df = df[
+            df["piece_type"].str.strip().str.lower()
+            == "hymn/traditional"
+        ]
 
     else:
-        available_subgenres = sorted(
-            df.loc[
-                df["style"] == selected_genre,
-                "style_intermediate"
-            ].dropna().unique()
-        )
+        base_df = df.copy()
 
-        available_subgenres = [
-            x for x in available_subgenres if x
+    if selected_genre != "All":
+        base_df = base_df[
+            base_df["style"] == selected_genre
         ]
+
+    available_subgenres = sorted([
+        x for x in base_df[subgenre_column].unique() if x
+    ])
 
     selected_subgenre = st.selectbox(
         "Subgenre",
         ["All"] + available_subgenres
     )
+    
+# with c2:
+
+#     # Get available subgenres based on selected genre
+#     if selected_genre == "All":
+#         available_subgenres = sorted(
+#             [x for x in df["style_intermediate"].unique() if x]
+#         )
+
+#     else:
+#         available_subgenres = sorted(
+#             df.loc[
+#                 df["style"] == selected_genre,
+#                 "style_intermediate"
+#             ].dropna().unique()
+#         )
+
+#         available_subgenres = [
+#             x for x in available_subgenres if x
+#         ]
+
+#     selected_subgenre = st.selectbox(
+#         "Subgenre",
+#         ["All"] + available_subgenres
+#     )
 
 
 with c3:
@@ -294,30 +325,6 @@ with c4:
         ["All"] + available_subregions
     )
     
-# c1, c2, c3 = st.columns(3)
-
-# with c1:
-#     selected_genre = st.selectbox(
-#         "Genre",
-#         ["All", "Classical", "Popular", "Unknown"]
-#     )
-
-# with c2:
-#     selected_region = st.selectbox(
-#         "Region",
-#         ["All"] + sorted(
-#             [x for x in df["region"].unique() if x]
-#         )
-#     )
-
-# with c3:
-#     selected_subregion = st.selectbox(
-#         "Subregion",
-#         ["All"] + sorted(
-#             [x for x in df["region_sub"].unique() if x]
-#         )
-#     )
-
 
 # -----------------------------------------
 # ROW 3: TITLE, COMPOSER AND ARRANGER
@@ -373,8 +380,9 @@ if selected_genre != "All":
 # SUBGENRE
 if selected_subgenre != "All":
     filtered_df = filtered_df[
-        filtered_df["style_intermediate"] == selected_subgenre
+        filtered_df[subgenre_column] == selected_subgenre
     ]
+
     
 # REGION
 
@@ -453,21 +461,6 @@ if duet_filter == "Duets":
 elif duet_filter == "Non-duets":
     filtered_df = filtered_df[~duet_mask]
 
-# if duet_filter == "Duets":
-
-#     filtered_df = filtered_df[
-#         filtered_df["duet"].astype(str).str.lower().isin(
-#             ["true", "1", "yes"]
-#         )
-#     ]
-
-# elif duet_filter == "Non-duets":
-
-#     filtered_df = filtered_df[
-#         ~filtered_df["duet"].astype(str).str.lower().isin(
-#             ["true", "1", "yes"]
-#         )
-#     ]
 
 
 # -----------------------------------------
