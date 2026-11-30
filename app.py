@@ -124,6 +124,17 @@ st.markdown("""
         }
     </style>
 """, unsafe_allow_html=True)
+
+
+hide_st_style = """
+    <style>
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    header {visibility: hidden;}
+    [data-testid="stToolbar"] {visibility: hidden !important;}
+    </style>
+    """
+st.markdown(hide_st_style, unsafe_allow_html=True)
 # -----------------------------------------
 # TITLE
 # -----------------------------------------
@@ -203,21 +214,45 @@ with c2:
 # ROW 2: GENRE, REGION, SUBREGION
 # -----------------------------------------
 
-c1, c2, c3 = st.columns(3)
+# -----------------------------------------
+# ROW 2: GENRE, SUBGENRE, REGION, SUBREGION
+# -----------------------------------------
+
+c1, c2, c3, c4 = st.columns(4)
 
 with c1:
-    # selected_genre = st.selectbox(
-    #     "Genre",
-    #     ["All"] + sorted(
-    #         [x for x in df["style"].unique() if x]
-    #     )
-    # )
     selected_genre = st.selectbox(
         "Genre",
         ["All", "Classical", "Popular", "Unknown"]
     )
 
 with c2:
+
+    # Get available subgenres based on selected genre
+    if selected_genre == "All":
+        available_subgenres = sorted(
+            [x for x in df["style_intermediate"].unique() if x]
+        )
+
+    else:
+        available_subgenres = sorted(
+            df.loc[
+                df["style"] == selected_genre,
+                "style_intermediate"
+            ].dropna().unique()
+        )
+
+        available_subgenres = [
+            x for x in available_subgenres if x
+        ]
+
+    selected_subgenre = st.selectbox(
+        "Subgenre",
+        ["All"] + available_subgenres
+    )
+
+
+with c3:
     selected_region = st.selectbox(
         "Region",
         ["All"] + sorted(
@@ -225,20 +260,62 @@ with c2:
         )
     )
 
-with c3:
-    selected_subregion = st.selectbox(
-        "Subregion",
-        ["All"] + sorted(
+
+with c4:
+
+    # Get available subregions based on selected region
+    if selected_region == "All":
+        available_subregions = sorted(
             [x for x in df["region_sub"].unique() if x]
         )
+
+    else:
+        available_subregions = sorted(
+            df.loc[
+                df["region"] == selected_region,
+                "region_sub"
+            ].dropna().unique()
+        )
+
+        available_subregions = [
+            x for x in available_subregions if x
+        ]
+
+    selected_subregion = st.selectbox(
+        "Subregion",
+        ["All"] + available_subregions
     )
+    
+# c1, c2, c3 = st.columns(3)
+
+# with c1:
+#     selected_genre = st.selectbox(
+#         "Genre",
+#         ["All", "Classical", "Popular", "Unknown"]
+#     )
+
+# with c2:
+#     selected_region = st.selectbox(
+#         "Region",
+#         ["All"] + sorted(
+#             [x for x in df["region"].unique() if x]
+#         )
+#     )
+
+# with c3:
+#     selected_subregion = st.selectbox(
+#         "Subregion",
+#         ["All"] + sorted(
+#             [x for x in df["region_sub"].unique() if x]
+#         )
+#     )
 
 
 # -----------------------------------------
 # ROW 3: TITLE, COMPOSER AND ARRANGER
 # -----------------------------------------
 
-c1, c2, c3 = st.columns(3)
+c1, c2, c3, c4 = st.columns(4)
 
 with c1:
     title_search = st.text_input(
@@ -256,6 +333,12 @@ with c3:
     arranger_search = st.text_input(
         "Arranger",
         placeholder="Filter by arranger..."
+    )
+
+with c4:
+    book_search = st.text_input(
+        "Book",
+        placeholder="Filter by book..."
     )
     
 # -----------------------------------------
@@ -279,6 +362,12 @@ if selected_genre != "All":
         filtered_df["style"] == selected_genre
     ]
 
+# SUBGENRE
+if selected_subgenre != "All":
+    filtered_df = filtered_df[
+        filtered_df["style_intermediate"] == selected_subgenre
+    ]
+    
 # REGION
 
 if selected_region != "All":
@@ -335,6 +424,17 @@ if arranger_search.strip():
     ]
 
 
+# BOOK
+if book_search.strip():
+    filtered_df = filtered_df[
+        filtered_df["book"].astype(str).str.contains(
+            book_search,
+            case=False,
+            na=False,
+            regex=False
+        )
+    ]
+    
 # DUET
 non_duet_values = ["", " ", "n", "no"]
 duet_mask = ~filtered_df["duet"].astype(str).str.strip().str.lower().isin(non_duet_values)
@@ -390,8 +490,9 @@ columns_to_show = [
     "title",
     "composer",
     "arranger",
-    "style",
-    "style_sub",
+    # "style",
+    # "style_sub",
+    "style_full",
     "region",
     "region_sub",
     "pages",
