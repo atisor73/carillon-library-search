@@ -131,7 +131,15 @@ hide_st_style = """
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     header {visibility: hidden;}
-    [data-testid="stToolbar"] {visibility: hidden !important;}
+    [data-testid="stToolbar"] {visibility: hidden !important;}    
+    /* Hides the bottom-right red "Hosted with Streamlit" badge */
+    .viewerBadge_container__1QSob,
+    .styles_viewerBadge__1yB5_,
+    .viewerBadge_link__1S137,
+    .viewerBadge_text__1JaDK,
+    [class^="viewerBadge_"] {
+        display: none !important;
+    }
     </style>
     """
 st.markdown(hide_st_style, unsafe_allow_html=True)
