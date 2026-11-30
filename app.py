@@ -396,7 +396,8 @@ columns_to_show = [
     "region_sub",
     "pages",
     "duet",
-    "piece_type"
+    "book", 
+    "piece_type" 
 ]
 
 columns_to_show = [
